@@ -1113,5 +1113,24 @@ buy=function(n){
   }catch(e){clearTimeout(free);paying=false;note('Окно оплаты не открылось. Код: '+e.message+', версия '+wa.version)}
 };
 </script>
+<script>
+// оплата: звёзды начисляет код, который бот присылает после платежа (так нет двойного начисления)
+buy=function(n){
+  const note=t=>{if($('payNote'))$('payNote').textContent=t};
+  const after='После оплаты вернись в чат с ботом и нажми «Забрать звёзды»';
+  if(!wa?.openInvoice)return note('Оплата недоступна. Код: SDK нет');
+  note(after);
+  try{wa.openInvoice(LINKS[n])}catch(e){note('Окно оплаты не открылось. Код: '+e.message)}
+};
+const paidPromo=promo;
+promo=function(){
+  const m=$('code').value.trim().toUpperCase().match(/^P(\d+)T\d+-/);
+  if(m&&user.id&&String(user.id)!==m[1]){note='Этот код для другого игрока';return render()}
+  return paidPromo();
+};
+// кнопка из бота открывает апку с кодом в адресе
+const paidCode=new URLSearchParams(location.search).get('code');
+if(paidCode){tab=2;render();$('code').value=paidCode;promo()}
+</script>
 </body>
 </html>
