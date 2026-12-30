@@ -1132,5 +1132,30 @@ promo=function(){
 const paidCode=new URLSearchParams(location.search).get('code');
 if(paidCode){tab=2;render();$('code').value=paidCode;promo()}
 </script>
+<script>
+// «Активация подарка» стоит на месте кнопки «Вывести»
+const giftBase=render;
+render=function(){
+  giftBase();
+  if(tab!=3)return;
+  const b=[...$('view').querySelectorAll('button')].find(x=>x.textContent.includes('Вывести'));
+  if(b){b.textContent='Активация подарка';b.onclick=openGift}
+};
+function openGift(){
+  document.body.insertAdjacentHTML('beforeend',`<div id="giftPop" style="position:fixed;inset:0;z-index:30;background:#000b;display:grid;place-items:center;padding:28px">
+  <div class="box" style="width:100%;max-width:320px;margin:0"><h2>Активация подарка</h2>
+  <input id="giftCode" placeholder="Введи код" autocomplete="off" style="width:100%;margin:12px 0">
+  <button onclick="useGift()">Активировать</button><p class="sub" id="giftNote"></p>
+  <button class="alt" onclick="$('giftPop').remove()">Закрыть</button></div></div>`);
+}
+async function useGift(){
+  const value=$('giftCode').value.trim();if(!value)return;
+  const back=tab, before=s.bal;
+  tab=2;render();$('code').value=value;await promo();
+  const msg=s.bal>before?'Начислено звёзд: '+(s.bal-before):note||'Код не подошёл';
+  tab=back;render();money();$('giftNote').textContent=msg;
+}
+render();
+</script>
 </body>
 </html>
