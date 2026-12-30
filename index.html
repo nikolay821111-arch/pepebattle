@@ -911,7 +911,7 @@ async function pay2(){
 </script>
 <script>
 // сюда вставляются ссылки, которые пришлёт бот на /links
-const LINKS={50:'https://t.me/$vGGT9YTLGQntwmu-8k5r-ov5',100:'https://t.me/$ctJQPRzIPied3ZSW9sCPHmqD',500:'https://t.me/$JSOFGg6ZtgEp01Y8gvupim7q',1000:'https://t.me/$G6v5c8Jlwe-HNwkO9861EAmj'};
+const LINKS={50:'https://t.me/$gMjIslhOuI7woj4icO5wDGAu',100:'https://t.me/$8WkwGlqsnZxx9UwtAhmtcfbd',500:'https://t.me/$Vqmqrq8IID6wtsnoGq2kNEz5',1000:'https://t.me/$3SaHATvQhuUfPCEObVOea3dQ'};
 let paying=false;
 deposit=function(){
   if($('dep'))return;
@@ -1069,6 +1069,48 @@ upgrade=function(){
     ${win?'<div class="two"><button onclick="closePop()">Улучшить ещё</button><button class="alt" id="sellBtn">Продать</button></div>':'<p class="sub" style="margin:8px 0">Ставка сгорела</p><button onclick="closePop()">Ещё раз</button>'}</div></div>`);
     if(win)$('sellBtn').onclick=()=>sellUp(won);
   },ms+100);
+};
+</script>
+<script>
+// профиль: берём данные из любого места, куда их мог положить мессенджер
+const wa=window.Mechagram?.WebApp||window.MechaGram?.WebApp||window.Telegram?.WebApp;
+let found=wa?.initDataUnsafe?.user;
+if(!found)try{
+  const raw=new URLSearchParams(location.hash.slice(1)||location.search).get('tgWebAppData')||wa?.initData||'';
+  found=JSON.parse(new URLSearchParams(raw).get('user'));
+}catch(e){}
+if(found)Object.assign(user,found);
+const profBase=render;
+render=function(){
+  profBase();
+  if(tab==3&&!found)$('view').insertAdjacentHTML('afterbegin',`<p class="sub" style="margin:0 0 10px">Профиль не получен. Код: SDK ${wa?'есть':'нет'}, данные ${location.hash.includes('tgWebAppData')?'есть':'нет'}</p>`);
+};
+render();
+</script>
+<script>
+// личные коды из /give срабатывают только у своего игрока
+const anyPromo=promo;
+promo=function(){
+  const m=$('code').value.trim().toUpperCase().match(/^U(\d+)T\d+-/);
+  if(m&&String(user.id)!==m[1]){note=user.id?'Этот код для другого игрока':'Профиль не получен, код не проверить';return render()}
+  return anyPromo();
+};
+</script>
+<script>
+// оплата: без лишней проверки initData, с кодом ошибки и без зависания кнопки
+buy=function(n){
+  const note=t=>{if($('payNote'))$('payNote').textContent=t};
+  if(!wa?.openInvoice)return note('Оплата недоступна. Код: SDK нет');
+  if(paying)return;paying=true;
+  const free=setTimeout(()=>paying=false,15000);
+  try{
+    note('Открываю оплату…');
+    wa.openInvoice(LINKS[n],st=>{
+      clearTimeout(free);paying=false;
+      if(st==='paid'){s.bal+=n;money();$('dep')?.remove();render()}
+      else note('Оплата не прошла. Статус: '+st);
+    });
+  }catch(e){clearTimeout(free);paying=false;note('Окно оплаты не открылось. Код: '+e.message+', версия '+wa.version)}
 };
 </script>
 </body>
