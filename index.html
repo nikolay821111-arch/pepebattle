@@ -880,7 +880,7 @@ async function deposit(){
 document.addEventListener('click',e=>{
   if(e.target.closest('#bal i')||(tab==3&&e.target.matches('.two button:first-child'))){e.stopPropagation();e.preventDefault();deposit()}
 },true);
-noCash=()=>{$('cashNote').textContent='Вывод пока недоступен'};
+noCash=()=>{$('cashNote').textContent='Игровые звёзды не выводятся'};
 claim();
 </script>
 <style>
@@ -1120,7 +1120,10 @@ buy=function(n){
   const after='После оплаты вернись в чат с ботом и нажми «Забрать звёзды»';
   if(!wa?.openInvoice)return note('Оплата недоступна. Код: SDK нет');
   note(after);
-  try{wa.openInvoice(LINKS[n])}catch(e){note('Окно оплаты не открылось. Код: '+e.message)}
+  try{wa.openInvoice(LINKS[n])}catch(e){
+    // окно оплаты не поддерживается: открываем ссылку на счёт
+    try{wa.openTelegramLink(LINKS[n])}catch(e2){location.href=LINKS[n]}
+  }
 };
 const paidPromo=promo;
 promo=function(){
@@ -1139,7 +1142,9 @@ render=function(){
   giftBase();
   if(tab!=3)return;
   const b=[...$('view').querySelectorAll('button')].find(x=>x.textContent.includes('Вывести'));
-  if(b){b.textContent='Активация подарка';b.onclick=openGift}
+  if(b){
+    b.parentElement.insertAdjacentHTML('afterend','<button id="giftBtn" style="width:100%;margin-top:8px" onclick="openGift()">Активация подарка</button>');
+  }
 };
 function openGift(){
   document.body.insertAdjacentHTML('beforeend',`<div id="giftPop" style="position:fixed;inset:0;z-index:30;background:#000b;display:grid;place-items:center;padding:28px">
